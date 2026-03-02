@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI싱클럽 - AI와 함께하는 노래 여정</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #7c3aed;
+      --secondary: #a855f7;
+      --accent: #f472b6;
+      --dark: #0f0a1e;
+      --card: #1a1030;
+      --text: #e2d9f3;
+      --muted: #9d8ec4;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 6%;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 10, 30, 0.8);
+      border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: #fff; }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff !important;
+      padding: 0.5rem 1.4rem;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 6% 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(124,58,237,0.25) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 50px;
+      padding: 0.4rem 1rem;
+      font-size: 0.85rem;
+      color: var(--secondary);
+      margin-bottom: 1.8rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1.15;
+      max-width: 780px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      margin-top: 1.4rem;
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 540px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 4px 24px rgba(124,58,237,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.55);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      padding: 0.9rem 2.2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--secondary);
+      background: rgba(124,58,237,0.1);
+    }
+
+    /* 음파 애니메이션 */
+    .wave-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3rem;
+    }
+
+    .wave-bar span {
+      display: block;
+      width: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to top, var(--primary), var(--accent));
+      animation: wave 1.2s ease-in-out infinite;
+    }
+
+    .wave-bar span:nth-child(1)  { height: 20px; animation-delay: 0s; }
+    .wave-bar span:nth-child(2)  { height: 35px; animation-delay: 0.1s; }
+    .wave-bar span:nth-child(3)  { height: 55px; animation-delay: 0.2s; }
+    .wave-bar span:nth-child(4)  { height: 40px; animation-delay: 0.3s; }
+    .wave-bar span:nth-child(5)  { height: 65px; animation-delay: 0.4s; }
+    .wave-bar span:nth-child(6)  { height: 45px; animation-delay: 0.5s; }
+    .wave-bar span:nth-child(7)  { height: 55px; animation-delay: 0.4s; }
+    .wave-bar span:nth-child(8)  { height: 40px; animation-delay: 0.3s; }
+    .wave-bar span:nth-child(9)  { height: 35px; animation-delay: 0.2s; }
+    .wave-bar span:nth-child(10) { height: 20px; animation-delay: 0.1s; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(1); opacity: 0.8; }
+      50%       { transform: scaleY(0.4); opacity: 0.4; }
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 6rem 6%; }
+
+    .section-label {
+      text-align: center;
+      color: var(--secondary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 3.5rem;
+    }
+
+    /* ── FEATURES ── */
+    .features { background: rgba(255,255,255,0.02); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(124,58,237,0.6);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── HOW IT WORKS ── */
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .step-body h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .step-body p  { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── PRICING ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .plan {
+      background: var(--card);
+      border: 1px solid rgba(124,58,237,0.2);
+      border-radius: 24px;
+      padding: 2.2rem;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s;
+    }
+
+    .plan:hover { transform: translateY(-4px); }
+
+    .plan.featured {
+      border-color: var(--secondary);
+      background: linear-gradient(145deg, #1e0f40, #1a1030);
+      position: relative;
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: -14px; left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.3rem 1rem;
+      border-radius: 50px;
+    }
+
+    .plan-name { font-weight: 700; font-size: 1rem; color: var(--muted); }
+
+    .plan-price {
+      font-size: 2.6rem;
+      font-weight: 900;
+      margin: 0.6rem 0;
+    }
+
+    .plan-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+
+    .plan ul {
+      list-style: none;
+      margin: 1.2rem 0 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      flex: 1;
+    }
+
+    .plan ul li::before { content: '✓ '; color: var(--secondary); font-weight: 700; }
+    .plan ul li { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(244,114,182,0.1));
+      border-top: 1px solid rgba(124,58,237,0.2);
+      border-bottom: 1px solid rgba(124,58,237,0.2);
+    }
+
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 900;
+      max-width: 600px;
+      margin: 0 auto 1rem;
+    }
+
+    .cta-section p { color: var(--muted); margin-bottom: 2rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem 6%;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    footer span {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav ul { display: none; }
+      .step { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">🎵 AI싱클럽</div>
+    <ul>
+      <li><a href="#features">기능</a></li>
+      <li><a href="#how">이용방법</a></li>
+      <li><a href="#pricing">요금제</a></li>
+      <li><a href="#join" class="nav-cta">무료 시작</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="badge">🤖 AI 보컬 코치 탑재</div>
+    <h1>AI와 함께라면<br /><span>당신도 가수가 될 수 있어요</span></h1>
+    <p>AI가 실시간으로 음정, 박자, 발음을 분석하고 맞춤 피드백을 드립니다. 집에서도 전문 보컬 트레이닝을.</p>
+    <div class="hero-btns">
+      <a href="#join" class="btn-primary">무료로 시작하기</a>
+      <a href="#how" class="btn-secondary">어떻게 작동하나요?</a>
+    </div>
+    <div class="wave-bar">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features" id="features">
+    <p class="section-label">핵심 기능</p>
+    <h2 class="section-title">왜 AI싱클럽인가요?</h2>
+    <p class="section-sub">전문 보컬 트레이너의 노하우를 AI로 압축했습니다.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon">🎯</div>
+        <h3>실시간 음정 분석</h3>
+        <p>노래하는 순간, AI가 음정 이탈을 감지하고 즉각적인 시각 피드백을 제공합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎤</div>
+        <h3>맞춤 발성 교정</h3>
+        <p>호흡, 발음, 공명까지 AI가 분석해 나에게 딱 맞는 발성법을 제안합니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h3>성장 리포트</h3>
+        <p>매 연습 후 점수와 성장 그래프로 내 실력 향상을 한눈에 확인하세요.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎵</div>
+        <h3>10만곡 MR 라이브러리</h3>
+        <p>K-POP, 팝, OST 등 장르 불문 10만 곡 이상의 MR로 지금 바로 연습하세요.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏆</div>
+        <h3>랭킹 & 배틀</h3>
+        <p>전국 회원과 실력을 겨루고 TOP 랭커에게는 특별 혜택을 드립니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">💬</div>
+        <h3>커뮤니티</h3>
+        <p>같은 꿈을 가진 사람들과 함께 노래하고, 서로의 커버 영상에 피드백을 나눠요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <p class="section-label">이용방법</p>
+    <h2 class="section-title">3단계로 시작하세요</h2>
+    <p class="section-sub">복잡한 설정 없이 바로 노래하면 됩니다.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>회원가입 & 레벨 테스트</h3>
+          <p>간단한 보컬 테스트로 AI가 내 현재 실력을 파악하고 맞춤 커리큘럼을 구성해 드립니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>곡 선택 후 연습</h3>
+          <p>부르고 싶은 곡을 골라 마이크에 대고 노래하세요. AI가 실시간으로 음정과 리듬을 분석합니다.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>피드백 확인 & 반복 성장</h3>
+          <p>연습 결과 리포트를 확인하고 취약 구간을 집중 연습하세요. 매일 10분으로 달라지는 목소리를 경험하세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" style="background: rgba(255,255,255,0.02);">
+    <p class="section-label">요금제</p>
+    <h2 class="section-title">합리적인 가격으로</h2>
+    <p class="section-sub">첫 30일은 무료입니다. 언제든 취소 가능합니다.</p>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-name">프리</div>
+        <div class="plan-price">₩0 <span>/ 월</span></div>
+        <ul>
+          <li>일 3곡 연습 제한</li>
+          <li>기본 음정 피드백</li>
+          <li>커뮤니티 참여</li>
+          <li>1,000곡 MR 이용</li>
+        </ul>
+        <a href="#join" class="btn-secondary" style="text-align:center;">무료 시작</a>
+      </div>
+      <div class="plan featured">
+        <div class="plan-badge">가장 인기</div>
+        <div class="plan-name">프로</div>
+        <div class="plan-price">₩9,900 <span>/ 월</span></div>
+        <ul>
+          <li>무제한 연습</li>
+          <li>AI 발성 교정 & 리포트</li>
+          <li>10만곡 MR 전체 이용</li>
+          <li>랭킹 & 배틀 참여</li>
+          <li>월 1회 전문가 피드백</li>
+        </ul>
+        <a href="#join" class="btn-primary" style="text-align:center;">30일 무료 체험</a>
+      </div>
+      <div class="plan">
+        <div class="plan-name">팀</div>
+        <div class="plan-price">₩29,900 <span>/ 월</span></div>
+        <ul>
+          <li>최대 5인 멤버</li>
+          <li>프로 기능 전체 포함</li>
+          <li>그룹 합창 연습 모드</li>
+          <li>전담 보컬 코치 배정</li>
+          <li>공연 준비 패키지</li>
+        </ul>
+        <a href="#join" class="btn-secondary" style="text-align:center;">팀 신청</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="join">
+    <h2>지금 바로 첫 음표를 눌러보세요</h2>
+    <p>회원 가입 후 30일 동안 프로 기능을 무료로 경험하세요. 신용카드 불필요.</p>
+    <a href="#" class="btn-primary">무료로 시작하기 →</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p style="margin-bottom:0.4rem;"><span>🎵 AI싱클럽</span></p>
+    <p>© 2026 AI싱클럽. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
